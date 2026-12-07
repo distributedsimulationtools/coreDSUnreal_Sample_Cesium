@@ -29,7 +29,7 @@
          "receiveBufferSize": 8192,
          "expertMode": false,
          "asyncIO": false,
-         "automaticEntityStateUpdate": true,
+         "automaticEntityStateUpdate": false,
          "dropOutOfSequence": {
             "absolute": false,
             "perEntity": false
