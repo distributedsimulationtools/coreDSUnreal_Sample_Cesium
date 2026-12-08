@@ -107,10 +107,11 @@ The next step is to configure an actual connection with a distributed simulation
 
 You can open the configuration window either by running the game or from Tools > Distributed Simulation > coreDS Unreal > Show coreDS UI.
 
-This sample comes with 2 preconfigured configurations, in ``Content/coreDS``. Both only receive: the sample displays the remote entities and publishes nothing.
+This sample comes with 3 preconfigured configurations, in ``Content/coreDS``. All of them only receive: the sample displays the remote entities and publishes nothing.
 
 - ``DIS 5.coreDS``: DIS 5 (IEEE 1278.1-1995), with the object model ``DIS_V5_IEEE_1278.1-1995.xml``.
 - ``HLA 1516e RPR-FOM 2.0.coreDS``: HLA 1516e (IEEE 1516-2010) with the RPR FOM 2.0 (SISO-STD-001.1-2015), ``RPR_FOM_v2.0_1516-2010.xml``.
+- ``CIGI 4 IG.coreDS``: CIGI 4, image generator (see `Common Image Generator Interface (CIGI)`_).
 
 .. image:: Doc/Images/ConfigurationSelection.png
    :alt: Configuration selection window
@@ -205,3 +206,12 @@ Then you must map the local properties to the protocol properties:
    :alt: HLA Mapping In of the PhysicalEntity
 
 At this point, you are done. Depending on your Automatic Mode settings, each time a new PhysicalEntity is discovered, a new actor is spawned and coreDS Unreal handles its complete life cycle.
+
+Common Image Generator Interface (CIGI)
+---------------------------------------
+
+``CIGI 4 IG.coreDS`` makes the sample a CIGI 4 image generator (IG). All the coreDS Unreal samples can also run together over CIGI 4 (Common Image Generator Interface, SISO-STD-013-2014), the protocol between a host, which runs the simulation, and the image generators (IGs), which draw it. One host drives every IG: it sends to the multicast group ``239.255.0.1`` on the IG port, 8004, and the IGs answer on the host port, 8005. The Automatic Mode, Model Integration, First Person Shooter and C++ samples can each be the host or an IG; this sample is an IG only. Run one host at a time, and as many IGs as you want, on the same computer or on other computers of the network: the host does not wait for the IGs (asynchronous, 60 frames per second), so several IGs can share a computer. The host sends nothing until an IG is in Operate mode. If your network does not carry multicast, set the peer address of the connection to the address of the IG, or to ``127.0.0.1`` on a single computer.
+
+CIGI places the entities in latitude and longitude in degrees and altitude in metres, and orients them with a yaw, a pitch and a roll in degrees from north, east and down. It sends the entity type only in the Entity Control packet, and coreDS receives each packet of an entity as an update of its own. ``__CIGIEntityType.lua`` keeps the type of each entity from its Entity Control, so the Entity Position packets that follow get it too; ``UseCIGIEntityTypeAsUniqueIdentifier.lua`` makes it the ObjectClassSelector, as ``UseEntityTypeAsUniqueIdentifier.lua`` does for DIS. An update without a position, and an entity whose Entity Control has not been received yet, are ignored.
+
+The configuration maps every received entity to ``AutomaticMode``. Its "On Update" scripts are ``UseCIGIEntityTypeAsUniqueIdentifier.lua`` and ``convertPoseFromCIGIToECEF.lua``, which converts the position and the orientation to the geocentric coordinates and Euler angles the Cesium support expects, as for DIS and HLA. The entities are placed on the globe with no reference position. Scripts are located in ``Content/coreDS/Script``.
